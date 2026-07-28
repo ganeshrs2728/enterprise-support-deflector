@@ -1,0 +1,41 @@
+# Web Framework
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+
+# Vector Database
+chromadb==1.0.15
+
+# Embeddings
+sentence-transformers==5.0.0
+torch>=2.3.0
+
+# Hybrid Search
+rank-bm25==0.2.2
+
+# LLM
+ollama==0.5.1
+openai>=1.98.0
+
+# Markdown Processing
+markdown==3.8.2
+beautifulsoup4==4.13.4
+
+# Configuration
+python-dotenv==1.1.1
+pydantic==2.11.7
+pydantic-settings==2.10.1
+
+# Logging
+structlog==25.4.0
+
+# HTTP Client
+httpx==0.28.1
+
+# Testing
+pytest==8.4.1
+
+# Token Counting
+tiktoken==0.10.0
+
+# Utilities
+numpy>=2.0.0
