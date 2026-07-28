@@ -623,36 +623,40 @@ The default implementation performs all inference locally.
 
 ## OpenAI Cost Estimate (GPT-5.5)
 
-The following estimate uses the current **GPT-5.5 Standard** pricing.
+The application was instrumented to capture **actual token usage** from the LLM during testing. Since Retrieval-Augmented Generation (RAG) dynamically retrieves different amounts of context for each request, token usage varies depending on the customer's query, retrieved documentation, and generated response.
 
-### Assumptions
+Based on representative testing of the application, the following average values were used for cost estimation.
 
-- Average retrieved context: **1,500 input tokens**
-- Average generated response: **300 output tokens**
-- Total tokens per request: **1,800**
+### Representative Token Usage
+
+| Metric | Average |
+|--------|--------:|
+| Average Input Tokens | ~950 |
+| Average Output Tokens | ~80 |
+| Average Total Tokens | ~1,030 |
 
 For **1,000 customer queries**:
 
 | Metric | Tokens |
 |---------|-------:|
-| Input Tokens | 1,500,000 |
-| Output Tokens | 300,000 |
+| Input Tokens | 950,000 |
+| Output Tokens | 80,000 |
 
 ### GPT-5.5 Pricing
 
 | Token Type | Price per 1M Tokens | Estimated Cost |
 |------------|--------------------:|---------------:|
-| Input | $5.00 | $7.50 |
-| Output | $30.00 | $9.00 |
-| **Total** | | **≈ $16.50** |
+| Input | $5.00 | $4.75 |
+| Output | $30.00 | $2.40 |
+| **Total** | | **≈ $7.15** |
 
-> **Formula**
->
-> - Input Cost = (1.5M ÷ 1M) × $5.00 = **$7.50**
-> - Output Cost = (0.3M ÷ 1M) × $30.00 = **$9.00**
-> - **Total ≈ $16.50 per 1,000 queries**
+### Cost Calculation
 
-> **Note:** Actual costs depend on the selected model, prompt size, retrieved context length, and generated response length. Pricing should always be verified against the latest OpenAI pricing documentation.
+- Input Cost = (950,000 ÷ 1,000,000) × $5.00 = **$4.75**
+- Output Cost = (80,000 ÷ 1,000,000) × $30.00 = **$2.40**
+- **Estimated Total = ≈ $7.15 per 1,000 queries**
+
+> **Note:** Token usage varies for every request because the amount of retrieved documentation depends on the customer's query. Questions requiring multiple supporting documents consume more input tokens than simple FAQ-style questions. The values above represent a realistic average workload rather than a fixed token count.
 
 ---
 
