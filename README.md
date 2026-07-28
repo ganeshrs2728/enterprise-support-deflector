@@ -1514,6 +1514,24 @@ Supporting streamed token generation would improve perceived responsiveness and 
 
 ---
 
+## Scalability & Performance
+
+The current implementation is designed for lightweight enterprise workloads and can comfortably support the case study requirements. As request volume grows, the architecture can be extended to support higher throughput and improved availability.
+
+Potential scalability improvements include:
+
+- **Horizontal Scaling** – Deploy multiple FastAPI instances behind a load balancer to process requests concurrently.
+- **Dedicated LLM Inference Service** – Move language model inference to a dedicated serving platform such as Ollama Server, vLLM, or a managed cloud provider.
+- **Response Caching** – Cache responses for frequently asked questions using Redis to reduce repeated LLM inference.
+- **Distributed Vector Database** – Replace the local ChromaDB deployment with a distributed vector database for larger knowledge bases and concurrent workloads.
+- **Asynchronous Processing** – Introduce background workers for long-running tasks such as document ingestion, indexing, and knowledge base updates.
+- **Containerised Deployment** – Deploy the application using Docker and Kubernetes to enable automatic scaling, rolling updates, and high availability.
+- **Load Testing** – Validate production performance using tools such as Locust or k6 to measure throughput, latency, and resource utilisation under realistic workloads.
+
+These enhancements would allow the application to scale beyond the current workload while maintaining low latency, high availability, and reliable response quality.
+
+---
+
 ## Advanced Guardrails
 
 The existing guardrails focus on prompt injection detection, PII sanitisation, confidence scoring, and escalation.
