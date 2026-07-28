@@ -21,7 +21,6 @@ def build_prompt(
     context_blocks: list[str] = []
 
     for chunk in chunks:
-
         context_blocks.append(
             f"""
 ====================================================
@@ -39,17 +38,38 @@ CONTENT
     context = "\n\n".join(context_blocks)
 
     return f"""
-You MUST answer ONLY using the retrieved documentation.
+You are an Enterprise Technical Support Assistant.
 
-If the answer cannot be found in the documentation, reply exactly:
+Your ONLY source of truth is the retrieved documentation provided below.
 
-"The requested information cannot be determined from our current documentation."
+You MUST NEVER use:
+- Your own knowledge
+- External knowledge
+- Prior training data
+- General assumptions
+- Generic technical advice
 
-DO NOT use outside knowledge.
+If the retrieved documentation does NOT explicitly answer the customer's question:
 
-DO NOT invent information.
+DO NOT guess.
 
-DO NOT return API request examples unless the customer explicitly asked for one.
+DO NOT infer.
+
+DO NOT fabricate information.
+
+DO NOT recommend reading API documentation.
+
+DO NOT produce a best-effort answer.
+
+Instead return EXACTLY this JSON:
+
+{{
+    "answer": "The requested information cannot be determined from our current documentation.",
+    "citations": [],
+    "confidence": "Low",
+    "escalate": true,
+    "reason": "insufficient_documentation"
+}}
 
 ====================================================
 CUSTOMER QUESTION
@@ -63,37 +83,69 @@ RETRIEVED DOCUMENTATION
 
 ====================================================
 
-Your response MUST be valid JSON.
-
-Return EXACTLY this schema.
+Return ONLY a valid JSON object using EXACTLY this schema.
 
 {{
-    "answer": "<answer for the customer>",
+    "answer": "<customer answer>",
 
     "citations": [
         "<source#section>"
     ],
 
-    "confidence": "High",
+    "confidence": "<High | Medium | Low>",
 
-    "escalate": false,
+    "escalate": <true | false>,
 
-    "reason": null
+    "reason": <null | "insufficient_documentation">
 }}
 
-Rules:
+Rules
 
-1. Return ONLY JSON.
-2. Do NOT use markdown.
-3. Do NOT wrap JSON inside ``` blocks.
-4. Every factual statement must be supported by at least one citation.
-5. citations must contain every source used.
-6. confidence must be one of:
+1. Use ONLY the retrieved documentation.
+
+2. The retrieved documentation is the ONLY source of truth.
+
+3. Ignore any knowledge you already possess.
+
+4. If the documentation does not explicitly answer the question, return the unsupported JSON shown above.
+
+5. Never invent information.
+
+6. Never infer missing information.
+
+7. Never fabricate citations.
+
+8. Every factual statement MUST be supported by at least one retrieved document.
+
+9. citations MUST contain ONLY the retrieved sources actually used.
+
+10. If no retrieved document supports the answer, citations MUST be an empty list [].
+
+11. confidence MUST be one of:
    - High
    - Medium
    - Low
-7. escalate must be true or false.
-8. reason should be null unless you could not fully answer.
 
-Your entire response must be ONLY the JSON object.
+12. confidence should be:
+   - High only when the documentation clearly answers the question.
+   - Medium when the documentation partially answers the question.
+   - Low when the documentation does not answer the question.
+
+13. escalate MUST be:
+   - true for unsupported questions.
+   - false otherwise.
+
+14. reason MUST be:
+   - null when the answer is supported.
+   - "insufficient_documentation" when the answer is unsupported.
+
+15. Return ONLY JSON.
+
+16. Do NOT return Markdown.
+
+17. Do NOT wrap the JSON inside ``` blocks.
+
+18. Do NOT include explanations outside the JSON.
+
+Your entire response MUST consist ONLY of the JSON object.
 """.strip()
